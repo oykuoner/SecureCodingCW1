@@ -14,7 +14,7 @@ void show_notes(unsigned int size) // display notes file for given person
     char command[size]; // buffer sized by param which is 30 bytes
 
     printf("Whose notes: ");
-    scanf("%s", person); // unsafe: no width limit, overflow if >11 chars.
+    scanf("%11s", person); // safe 12 byte buffer now (11 chars and a null terminator)
 
     strcpy (command, "cat notes/"); // copy 9 chars including null
     strcat (command, person); // append person with no length check vs size
