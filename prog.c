@@ -9,7 +9,6 @@ char password[12]; // passw buffer
 
 void show_notes(unsigned int size) // display notes file for given person
  { 
-
     char person[12]; // local buffer for one person, fixed chars to 12 
     char command[size]; // buffer sized by param which is 30 bytes
 
@@ -24,6 +23,36 @@ void show_notes(unsigned int size) // display notes file for given person
 
 }
 
+//ADDED THIS SECTION AS A FIX FOR VULN 4 
+int check_credentials (char *username, char *password){
+FILE *file; // file pointer = credentials.txt
+char *stored_user; //pointer to username (parse from line)
+char *stored_password; //pointer to pass (parse from line)
+char line[30]; // buffer to store each line from the file
+
+file = fopen("credentials.txt", "r"); //open file.txt in read mode!
+
+if (file==NULL) //check if file exists
+return 0;
+
+
+while (fgets(line, sizeof(line), file)){ //reading lines 
+  stored_user = strtok(line, ":"); //split on colon to get username
+  stored_password = strtok(NULL, "\n"); //get pass after colon
+
+  if (stored_user != NULL && stored_password != NULL);{
+    if (strcmp(username, stored_password)== 0 && strcmp(password, stored_password)== 0){
+      fclose(file);
+      return 1; 
+    }
+  
+  fclose(file);
+return 1;
+  }
+}
+fclose(file);
+return 0; //no match ? --> return fail
+}
 
 // auth check in main is extremely flawed
 //gets who/pass via unsafe scanf
@@ -35,16 +64,9 @@ int main() {
     printf("Password: ");
     scanf("%s", password); //unsafe: no limit on passw.
 
-
-    if ((strcmp(who, "ian") == 0) && (strcmp(password, "iscool") == 0))
-       show_notes(size);
-
-    else {
-        if ((strcmp(who, "george") == 0) && (strcmp(password, "iscooler") == 0))
-            show_notes(size); // georrge + wrong pass leads to showing notes
-        else 
-            exit(0);
-    }
-    
+if (check_credentials(who, password))
+    show_notes(size);
+  else
+  exit(0);
     return 0;
 }
