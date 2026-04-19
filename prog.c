@@ -9,21 +9,21 @@ char password[12]; // passw buffer
 
 void show_notes(unsigned int size) // display notes file for given person
  { 
-    char person[12]; // local buffer for one person, fixed chars to 12 
-    char command[size]; // buffer sized by param which is 30 bytes
+    char person[12]; // local buffer for username input, 11 chars+NULL
+    char command[size]; // shell command buffer, max 30 bytes 
 
     printf("Whose notes: ");
-    scanf("%11s", person); // safe 12 byte buffer now (11 chars and a null terminator)
+    scanf("%11s", person); // FIX #2 safe 12 byte buffer now (11 chars and a null terminator)
 
-    strcpy (command, "cat notes/"); // copy 9 chars including null
-    strcat (command, person); // append person with no length check vs size
-    system (command); // execute shell command 
+    strcpy (command, "cat notes/"); // copy 10 chars including null
+    strcat (command, person); // append person with no length check vs size #UNFIXED!
+    system (command); // execute shell command, displays note files 
 
 
 
 }
 
-//ADDED THIS SECTION AS A FIX FOR VULN 4 
+//ADDED THIS SECTION AS A FIX FOR VULN 4 (FIX #3)
 int check_credentials (char *username, char *password){
 FILE *file; // file pointer = credentials.txt
 char *stored_user; //pointer to username (parse from line)
@@ -32,7 +32,7 @@ char line[30]; // buffer to store each line from the file
 
 file = fopen("credentials.txt", "r"); //open file.txt in read mode!
 
-if (file==NULL) //check if file exists
+if (file==NULL) //check if file exists, if it doesn't dny access
 return 0;
 
 
@@ -42,8 +42,8 @@ while (fgets(line, sizeof(line), file)){ //reading lines
 
   if (stored_user != NULL && stored_password != NULL);{
     if (strcmp(username, stored_password)== 0 && strcmp(password, stored_password)== 0){
-      fclose(file);
-      return 1; 
+      fclose(file); //close file before returning 
+      return 1; //credential match successfull = grant access
     }
   
   fclose(file);
@@ -60,13 +60,16 @@ return 0; //no match ? --> return fail
 int main() {
 
     printf("Username: ");
-    scanf("%s", who); //unsafe: no limit on who
+    scanf("%11s", who); //FIX #2 width limitation preventing buffer overflow
     printf("Password: ");
-    scanf("%s", password); //unsafe: no limit on passw.
+    scanf("%11s", password); //FIX #2
 
+
+//FIX #1 only call show_notes if credentials are correct 
+//FIX #3 use check_credentials() instead of built in comparison 
 if (check_credentials(who, password))
-    show_notes(size);
+    show_notes(size); //corret credentials --> display notes
   else
-  exit(0);
+  exit(0); //invalid credentials --> exit 
     return 0;
 }
